@@ -68,7 +68,7 @@ FreeBSD 提供多个版本的 Tcl 作为 Port。最新版本 Tcl 8.7 可在包 [
 
 显然，这种方式不像使用解释器那样直接。然而，它让你能完成许多用解释器很难甚至不可能完成的事情，比如编写与操作系统紧密交互的代码——甚至编写你自己的操作系统！如果你需要编写非常高效的代码，它也同样有用，因为编译器可以从容地花时间优化代码，而这在解释器中是无法接受的。此外，分发为编译器编写的程序通常比为解释器编写的程序更简单——你只需给对方一份可执行文件的副本，前提是对方使用与你相同的操作系统。^\[[1](https://docs.freebsd.org/en/books/developers-handbook/tools/#_footnotedef_1 "查看脚注。")]^
 
-由于使用多个彼此独立的程序进行“编辑-编译-运行-调试”的循环相当繁琐，许多商业编译器厂商推出了集成开发环境（简称 IDE）。FreeBSD 的基础系统中不包含 IDE，但 Ports Collection 中提供了包 [devel/kdevelop](https://cgit.freebsd.org/ports/tree/devel/kdevelop/)，也有不少人用 Emacs 来担当这一角色。关于如何把 Emacs 用作 IDE，请参见[使用 Emacs 作为开发环境](https://docs.freebsd.org/en/books/developers-handbook/tools/#emacs)。
+由于要用多个彼此独立的程序来反复完成“编辑-编译-运行-调试”循环相当繁琐，许多商业编译器厂商推出了集成开发环境（简称 IDE）。FreeBSD 的基础系统中不包含 IDE，但 Ports Collection 中提供了包 [devel/kdevelop](https://cgit.freebsd.org/ports/tree/devel/kdevelop/)，也有不少人用 Emacs 来担当这一角色。关于如何把 Emacs 用作 IDE，请参见[使用 Emacs 作为开发环境](https://docs.freebsd.org/en/books/developers-handbook/tools/#emacs)。
 
 ## 2.4. 使用 `cc` 编译
 
@@ -899,7 +899,7 @@ Emacs 可以通过包 [editors/emacs](https://cgit.freebsd.org/ports/tree/editor
 
 如果你记不住某个特定的按键组合是做什么的，从 `Help` 菜单中选择 **Describe Key**，然后把它按出来——Emacs 会告诉你它的作用。你也可以用 **Command Apropos** 菜单项，找出所有包含某个特定单词的命令，并看到它们旁边对应的键绑定。
 
-顺便说一下，上面那个表达式的意思是：按住 Meta 键，按 `x`，松开 Meta 键，输入 `replace-s`（`replace-string` 的缩写——Emacs 的另一个特性是你可以缩写命令），按回车键，输入 `foo`（你想被替换的字符串），按回车键，输入 bar（你想用来替换 `foo` 的字符串），再按一次回车。随后 Emacs 就会执行你刚才请求的查找替换操作。
+顺便说一下，上面那个表达式的意思是：按住 Meta 键，按 `x`，松开 Meta 键，输入 `replace-s`（`replace-string` 的缩写——Emacs 的另一个特性是你可以缩写命令），按回车键，输入 `foo`（你想替换的那个字符串），按回车键，输入 bar（你想用来替换 `foo` 的字符串），再按一次回车。随后 Emacs 就会执行你刚才请求的查找替换操作。
 
 如果你纳闷 Meta 到底是什么，它是许多 UNIX® 工作站都有的一个特殊按键。遗憾的是 PC 上没有它，所以通常用 `Alt`（或者，如果你不走运，就用 `Esc` 键）。
 

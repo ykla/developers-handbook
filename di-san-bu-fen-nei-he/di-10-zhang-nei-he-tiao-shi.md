@@ -632,7 +632,7 @@ M-x gdba
 * `options WITNESS_KDB`：把 `debug.witness.kdb` sysctl 的默认值改为 1，这会使 WITNESS 在检测到锁顺序违规时进入调试器，而不只是打印一条警告。此选项依赖于 `options WITNESS`。
 * `options SOCKBUF_DEBUG`：对套接字缓冲区执行广泛的运行时一致性检查，这对于调试套接字相关的 bug 以及与套接字交互的协议和设备驱动中的竞争条件都很有用。此选项会显著影响网络性能，并且可能改变设备驱动竞争条件中的时序。
 * `options DEBUG_VFS_LOCKS`：跟踪 lockmgr/vnode 锁的锁获取点，从而扩充 DDB 中 `show lockedvnods` 所显示的信息量。此选项对性能有可测量的影响。
-* `options DEBUG_MEMGUARD`：它是 [malloc(9)](https://man.freebsd.org/cgi/man.cgi?query=malloc&sektion=9&format=html) 内核内存分配器的一个替代品，利用 VM 系统来检测在已分配内存被释放之后对它进行的读取或写入。详情可参见 [memguard(9)](https://man.freebsd.org/cgi/man.cgi?query=memguard&sektion=9&format=html)。此选项性能开销显著，但在调试内核内存损坏类 bug 时可能非常有帮助。
+* `options DEBUG_MEMGUARD`：它是 [malloc(9)](https://man.freebsd.org/cgi/man.cgi?query=malloc&sektion=9&format=html) 内核内存分配器的一个替代品，利用 VM 系统检测内存被释放后对其进行的读写。详情可参见 [memguard(9)](https://man.freebsd.org/cgi/man.cgi?query=memguard&sektion=9&format=html)。此选项性能开销显著，但在调试内核内存损坏类 bug 时可能非常有帮助。
 * `options DIAGNOSTIC`：启用一些类似 `options INVARIANTS` 的、开销更大的附加诊断测试。
 * `options KASAN`：启用内核地址消毒器（Kernel Address Sanitizer）。它会启用编译器插桩，可用于检测内核中的非法内存访问，例如释放后使用和缓冲区溢出。这在很大程度上取代了 `options DEBUG_MEMGUARD`。详情以及当前受支持的平台，请参见 [kasan(9)](https://man.freebsd.org/cgi/man.cgi?query=kasan&sektion=9&format=html)。
 * `options KMSAN`：启用内核内存消毒器（Kernel Memory Sanitizer）。它会启用编译器插桩，可用于检测对未初始化内存的使用。详情以及当前受支持的平台，请参见 [kmsan(9)](https://man.freebsd.org/cgi/man.cgi?query=kmsan&sektion=9&format=html)。

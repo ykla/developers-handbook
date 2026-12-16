@@ -170,7 +170,7 @@ fe80:2::%ep0/64               link#2                    UC          ep0
 
 在 IPv6 规范中，节点被分为两类：*路由器*和*主机*。路由器转发发往他人的数据包，主机则不转发。net.inet6.ip6.forwarding 定义该节点是路由器还是主机（为 1 则是路由器，为 0 则是主机）。
 
-当主机听到路由器的路由通告时，主机可以通过无状态地址自动配置为自己配置地址。这一行为可以由 net.inet6.ip6.accept_rtadv 控制（设为 1 时主机自我配置）。通过自动配置，接收接口会添加网络地址前缀（通常是全局地址前缀）。默认路由也会被配置好。路由器会周期性地生成路由通告数据包。主机可以发送路由请求，以要求相邻路由器生成 RA 数据包。要随时生成 RS 数据包，请使用 *rtsol* 命令。也可以使用 [rtsold(8)](https://man.freebsd.org/cgi/man.cgi?query=rtsold&sektion=8&format=html) 守护进程。[rtsold(8)](https://man.freebsd.org/cgi/man.cgi?query=rtsold&sektion=8&format=html) 会在必要时生成路由请求，这对于移动使用场景（笔记本/便携电脑）非常适用。如果希望忽略路由通告，可用 sysctl 把 net.inet6.ip6.accept_rtadv 设为 0。
+当主机听到路由器的路由通告时，主机可以通过无状态地址自动配置为自己配置地址。这一行为受 net.inet6.ip6.accept_rtadv 控制（设为 1 时主机会自我配置）。通过自动配置，接收接口会添加网络地址前缀（通常是全局地址前缀）。默认路由也会被配置好。路由器会周期性地生成路由通告数据包。主机可以发送路由请求，以要求相邻路由器生成 RA 数据包。要随时生成 RS 数据包，请使用 *rtsol* 命令。也可以使用 [rtsold(8)](https://man.freebsd.org/cgi/man.cgi?query=rtsold&sektion=8&format=html) 守护进程。[rtsold(8)](https://man.freebsd.org/cgi/man.cgi?query=rtsold&sektion=8&format=html) 会在必要时生成路由请求，这对于移动使用场景（笔记本/便携电脑）非常适用。如果希望忽略路由通告，可用 sysctl 把 net.inet6.ip6.accept_rtadv 设为 0。
 
 要从路由器生成路由通告，请使用 [rtadvd(8)](https://man.freebsd.org/cgi/man.cgi?query=rtadvd&sektion=8&format=html) 守护进程。
 
