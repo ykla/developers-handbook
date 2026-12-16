@@ -108,9 +108,9 @@ TAHI 项目已在 KAME STABLE 套件上进行了符合性测试。结果可在 [
 
 如果 DAD 失败，地址会被标记为“重复”，并生成一条消息发送到 syslog（通常也会输出到控制台）。可以用 [ifconfig(8)](https://man.freebsd.org/cgi/man.cgi?query=ifconfig&sektion=8&format=html) 查看“重复”标记。检查并处理 DAD 失败是管理员的责任。这一行为应在近期得到改进。
 
-一些网络驱动会把多播数据包回送给自身，即使被指示不要这样做（尤其是在混杂模式下）。在这种情况下 DAD 可能会失败，因为 DAD 引擎会看到入站的 NS 数据包（其实来自节点自身），并将其视为地址重复的迹象。你可以查看 sys/netinet6/nd6_nbr.c:nd6_dad_timer() 中用 `#if` 标记为 “heuristics” 的代码，作为变通方案（注意，“heuristics” 部分的代码片段并不符合规范）。
+一些网络驱动会把多播数据包回送给自身，即使系统已指示它们不要这样做（尤其是在混杂模式下）。在这种情况下 DAD 可能会失败，因为 DAD 引擎会看到入站的 NS 数据包（其实来自节点自身），并将其视为地址重复的迹象。你可以查看 sys/netinet6/nd6_nbr.c:nd6_dad_timer() 中用 `#if` 标记为 “heuristics” 的代码，作为变通方案（注意，“heuristics” 部分的代码片段并不符合规范）。
 
-邻居发现规范（RFC2461）没有讨论以下情形下邻居缓存的处理方式：
+邻居发现规范（RFC2461）没有讨论以下情形中邻居缓存的处理方式：
 
 1. 当不存在邻居缓存条目时，节点收到未带链路层地址的主动 RS/NS/NA/重定向数据包。
 2. 在没有链路层地址的介质上如何处理邻居缓存（我们需要一个邻居缓存条目来保存 IsRouter 位）。
@@ -119,7 +119,7 @@ TAHI 项目已在 KAME STABLE 套件上进行了符合性测试。结果可在 [
 
 IPv6 的链路内判定规则（RFC2461）与 BSD 网络代码中的假设大相径庭。目前尚不支持默认路由器列表为空时的链路内判定规则（RFC2461，第 5.2 节，第 2 段最后一句——注意该规范在该节多处误用了 “host” 和 “node” 这两个词）。
 
-为避免可能的 DoS 攻击和无限循环，目前只接受 ND 数据包上的 10 个选项。因此，如果 RA 附带了 20 个前缀选项，就只有前 10 个前缀会被识别。如果这让你困扰，请在 FREEBSD-CURRENT 邮件列表上提出，和/或修改 **sys/netinet6/nd6.c** 中的 nd6_maxndopt。如果需求足够大，我们可能会为这个变量提供 sysctl 开关。
+为避免可能的 DoS 攻击和无限循环，目前只接受 ND 数据包上的 10 个选项。因此，如果 RA 附带了 20 个前缀选项，就只有前 10 个前缀会被识别。如果这让你困扰，请在 FREEBSD-CURRENT 邮件列表上提出，或修改 **sys/netinet6/nd6.c** 中的 nd6_maxndopt。如果需求足够大，我们可能会为这个变量提供 sysctl 开关。
 
 #### 8.1.1.3. 作用域索引
 
@@ -137,7 +137,7 @@ IPv6 使用带作用域的地址。因此，在给出 IPv6 地址时指定作用
 
 路由守护进程和配置程序，如 [route6d(8)](https://man.freebsd.org/cgi/man.cgi?query=route6d&sektion=8&format=html) 和 [ifconfig(8)](https://man.freebsd.org/cgi/man.cgi?query=ifconfig&sektion=8&format=html)，需要操作这个“嵌入的”作用域索引。这些程序使用路由套接字和 ioctl（如 SIOCGIFADDR_IN6），内核 API 会返回填好了第 2 个 16 位字的 IPv6 地址。这些 API 是用于操作内核内部结构的。使用这些 API 的程序无论如何都得对内核之间的差异有所准备。
 
-当你在命令行上指定带作用域的地址时，**绝不要**写嵌入形式（如 ff02:1::1 或 fe80:2::fedc）。这种形式本来就不该工作。始终使用标准形式，如 ff02::1 或 fe80::fedc，并配合用于指定接口的命令行选项（例如 `ping -6 -I ne0 ff02::1`）。一般而言，如果一条命令没有用于指定外发接口的命令行选项，那它就不具备接受带作用域地址的能力。这似乎与 IPv6 支持“牙医诊所”情形的前提相矛盾。我们认为相关规范需要作一些改进。
+当你在命令行上指定带作用域的地址时，**绝不要**写嵌入形式（如 ff02:1::1 或 fe80:2::fedc）。这种形式本来就不该工作。始终使用标准形式，如 ff02::1 或 fe80::fedc，并配合用于指定接口的命令行选项（例如 `ping -6 -I ne0 ff02::1`）。一般而言，如果一条命令没有用于指定外发接口的命令行选项，那它就不支持带作用域地址。这似乎与 IPv6 支持“牙医诊所”情形的前提相矛盾。我们认为相关规范需要作一些改进。
 
 一些用户空间工具支持扩展的数值 IPv6 语法，如 **draft-ietf-ipngwg-scopedaddr-format-00.txt** 中所述。你可以使用外发接口的名称来指定外发链路，例如 “fe80::1%ne0”。这样你就能不费太多周折地指定链路本地作用域地址。
 
@@ -162,7 +162,7 @@ fe80:2::%ep0/64               link#2                    UC          ep0
 
 没有 IEEE802 地址的接口（如隧道接口、ppp 接口之类的伪接口）在可能的情况下会借用其他接口（例如以太网接口）的 IEEE802 地址。如果根本没有 IEEE802 硬件接入，就会使用最后手段——伪随机值 MD5(hostname)——作为链路本地地址的来源。如果这不适用于你的用途，你需要手动配置链路本地地址。
 
-如果某个接口无力处理 IPv6（例如不支持多播），就不会为该接口分配链路本地地址。详情见第 2 节。
+如果某个接口无力处理 IPv6（例如不支持多播），就不会为该接口分配链路本地地址。详情见后文“网络驱动”一节。
 
 每个接口都会加入 solicited-node 多播地址和链路本地全节点多播地址（例如，在接口所连接的链路上分别是 fe80::1:ff01:6317 和 ff02::1）。除链路本地地址外，环回接口还会被分配环回地址（::1）。此外，::1/128 和 ff01::/32 会被自动加入路由表，环回接口也会加入节点本地多播组 ff01::1。
 
@@ -209,7 +209,7 @@ GIF（Generic InterFace，通用接口）是一种用于配置隧道的伪接口
 * v4 in v6
 * v4 in v4
 
-使用 [gifconfig(8)](https://man.freebsd.org/cgi/man.cgi?query=gifconfig&sektion=8&format=html) 为 gif 接口分配物理（外层）源地址和目的地址。使用相同地址族作为内层和外层 IP 头（v4 in v4，或 v6 in v6）的配置是危险的。要配置出执行无限层隧道的接口和路由表非常容易。*请务必小心*。
+使用 [gifconfig(8)](https://man.freebsd.org/cgi/man.cgi?query=gifconfig&sektion=8&format=html) 为 gif 接口分配物理（外层）源地址和目的地址。内层和外层 IP 头使用同一地址族（v4 in v4，或 v6 in v6）的配置是危险的。要配置出执行无限层隧道的接口和路由表非常容易。*请务必小心*。
 
 gif 可以配置为对 ECN 友好。关于隧道的 ECN 友好性，请见 [IPsec 隧道中的 ECN 考虑](https://docs.freebsd.org/en/books/developers-handbook/ipv6/#ipsec-ecn)；关于如何配置，请见 [gif(4)](https://man.freebsd.org/cgi/man.cgi?query=gif&sektion=4&format=html)。
 
@@ -264,7 +264,7 @@ IPv6 规范要求，携带分片头的数据包中不得使用巨大负载选项
 
 目前不支持在巨型报文上运行 TCP/UDP。这是因为除了环回之外，我们没有可用来测试此功能的介质。如果你需要此功能，请联系我们。
 
-IPsec 不适用于巨型报文。这是因为在支持带巨型报文的 AH 时存在一些规范上的纠葛（AH 头大小会影响负载长度，这使得在带巨大负载选项以及 AH 的情况下对入站数据包进行认证变得非常困难）。
+IPsec 不适用于巨型报文。这是因为在支持与巨型报文配合使用的 AH 时存在一些规范上的问题（AH 头大小会影响负载长度，这使得在带巨大负载选项以及 AH 的情况下对入站数据包进行认证变得非常困难）。
 
 *BSD 对巨型报文的支持存在若干根本性问题。我们希望解决它们，但需要更多时间才能定案。仅举几例：
 
@@ -292,13 +292,13 @@ IPv6 上的 TCP/UDP 可用且相当稳定。你可以享用 [telnet(1)](https://
 
 ip_forward() 调用 ip_output()，而 ip6_forward() 直接调用 if_output()，因为路由器不得将 IPv6 数据包拆分为分片。
 
-ICMPv6 应尽可能包含原始数据包，最多到 1280 字节。例如，UDP6/IP6 端口不可达消息应包含所有扩展头，以及*未经改动*的 UDP6 和 IP6 头。因此，除 TCP 之外，所有 IP6 函数都不会把网络字节序转换为本地字节序，以保留原始数据包。
+ICMPv6 应尽可能包含原始数据包，最多到 1280 字节。例如，UDP6/IP6 端口不可达消息应包含所有扩展头，以及*未经改动*的 UDP6 和 IP6 头。因此，除 TCP 之外，所有 IP6 函数都不会把网络字节序转换为主机字节序，以保留原始数据包。
 
 由于存在扩展头，tcp_input()、udp6_input() 和 icmp6_input() 不能假定 IP6 头紧邻传输层头。因此，in6_cksum() 被实现为能处理 IP6 头与传输层头不连续的数据包。用于校验和计算的 TCP/IP6 或 UDP6/IP6 头结构并不存在。
 
-为了便于处理 IP6 头、扩展头和传输层头，网络驱动现在必须把数据包存放在一个内部 mbuf 或一个（或多个）外部 mbuf 中。典型的旧式驱动会为 96 - 204 字节的数据准备两个内部 mbuf，然而现在这类数据包数据被存放在一个外部 mbuf 中。
+为了便于处理 IP6 头、扩展头和传输层头，网络驱动现在必须把数据包存放在一个内部 mbuf 或一个（或多个）外部 mbuf 中。典型的旧式驱动会为 96 - 204 字节的数据准备两个内部 mbuf，而现在这类数据包的数据存放在一个外部 mbuf 中。
 
-`netstat -s -p ip6` 会告诉你你的驱动是否符合这一要求。在下面的例子中，“cce0” 违反了该要求。（更多信息请参阅第 2 节。）
+`netstat -s -p ip6` 会告诉你驱动程序是否符合这一要求。在下面的例子中，“cce0” 违反了该要求。（更多信息请参阅“网络驱动”一节。）
 
 ```sh
 Mbuf statistics:
@@ -336,7 +336,7 @@ FreeBSD 4.x     configurable            supported
                 default: enabled
 ```
 
-下面几节将给出更多细节，以及如何配置这一行为。
+下面几节将给出更多细节，并说明如何配置这一行为。
 
 关于*监听侧*的说明：
 
@@ -372,7 +372,7 @@ FreeBSD 4.x     configurable            supported
 
 如果你希望用 AF_INET6 套接字同时处理 IPv4 和 IPv6 的出站连接，则需要使用 [getipnodebyname(3)](https://man.freebsd.org/cgi/man.cgi?query=getipnodebyname&sektion=3&format=html)。当你希望以最小代价把现有应用更新为能识别 IPv6 时，可能会选择这种做法。但请注意这只是一个临时方案，因为 [getipnodebyname(3)](https://man.freebsd.org/cgi/man.cgi?query=getipnodebyname&sektion=3&format=html) 本身就不被推荐，它完全不处理带作用域的 IPv6 地址。对于 IPv6 名称解析，首选 API 是 [getaddrinfo(3)](https://man.freebsd.org/cgi/man.cgi?query=getaddrinfo&sektion=3&format=html)。所以等你有时间时，应当把应用改写为使用 [getaddrinfo(3)](https://man.freebsd.org/cgi/man.cgi?query=getaddrinfo&sektion=3&format=html)。
 
-编写进行出站连接的应用程序时，如果你把 AF_INET 和 AF_INET6 当作完全独立的地址族来处理，事情会简单得多。{set,get}sockopt 的问题会变简单，DNS 的问题也会变简单。我们不建议你依赖 IPv4 映射地址。
+编写发起出站连接的应用程序时，如果你把 AF_INET 和 AF_INET6 当作完全独立的地址族来处理，事情会简单得多。{set,get}sockopt 的问题会变简单，DNS 的问题也会变简单。我们不建议你依赖 IPv4 映射地址。
 
 ##### 8.1.1.12.1. 统一的 TCP 与 inpcb 代码
 
@@ -437,8 +437,8 @@ FreeBSD 4.x 在 IPv4 和 IPv6 之间共用 TCP 代码（来自 sys/netinet/tcp*�
 
 如果你观察多种 IPv6 实现，两种定义你都会看到。作为用户空间程序员，处理此事最可移植的方式是：
 
-1. 使用 GNU autoconf，确保平台上存在 ss_family 和/或 ss_len，
-2. 用 -Dss_family=__ss_family 把所有出现处（包括头文件）统一为__ss_family，或者
+1. 使用 GNU autoconf，确保平台上存在 ss_family 或 ss_len，
+2. 用 -Dss_family=__ss_family 把所有出现处（包括头文件）统一为 __ss_family，或者
 3. 完全不触碰 __ss_family，而是转换为 sockaddr * 并使用 sa_family，例如：
 
    ```c
@@ -453,7 +453,7 @@ FreeBSD 4.x 在 IPv4 和 IPv6 之间共用 TCP 代码（来自 sys/netinet/tcp*�
 1. mbuf 聚簇要求。在这个稳定版本中，我们为所有操作系统把 MINCLSIZE 改为 MHLEN+1，目的是让所有驱动都按我们期望的方式工作。
 2. 多播。如果 [ifmcstat(8)](https://man.freebsd.org/cgi/man.cgi?query=ifmcstat&sektion=8&format=html) 显示某个接口没有多播组，那该接口就必须打补丁。
 
-如果任何驱动不支持这些要求，那么该驱动就不能用于 IPv6 和/或 IPsec 通信。如果你在使用 IPv6/IPsec 时发现你的网卡有任何问题，请报告到 FreeBSD 问题报告邮件列表。
+如果任何驱动不支持这些要求，那么该驱动就不能用于 IPv6 或 IPsec 通信。如果你在使用 IPv6/IPsec 时发现你的网卡有任何问题，请报告到 FreeBSD 问题报告邮件列表。
 
 （注意：过去我们要求所有 PCMCIA 驱动都调用 in6_ifattach()。如今已无此要求。）
 
@@ -488,7 +488,7 @@ IPsec 主要由三个组件组成。
 
 #### 8.1.4.3. AH 与 ESP 处理
 
-IPsec 模块以“钩子”的形式实现到标准的 IPv4/IPv6 处理中。发送数据包时，ip{,6}_output() 通过检查是否找到匹配的 SPD（安全策略数据库）来判断是否需要 ESP/AH 处理。如果需要 ESP/AH，就会调用 {esp,ah}{4,6}_output()，mbuf 也相应地更新。收到数据包时，会依据协议号（即 (*inetsw[proto])()）调用 {esp,ah}4_input()。{esp,ah}4_input() 会对数据包进行解密/校验真实性，并剥去 ESP/AH 的链式头和填充。在接收时剥掉 ESP/AH 头是安全的，因为我们绝不会以“原样”使用收到的数据包。
+IPsec 模块以“钩子”的形式挂接到标准的 IPv4/IPv6 处理流程中。发送数据包时，ip{,6}_output() 通过检查是否找到匹配的 SPD（安全策略数据库）来判断是否需要 ESP/AH 处理。如果需要 ESP/AH，就会调用 {esp,ah}{4,6}_output()，mbuf 也相应地更新。收到数据包时，会依据协议号（即 (*inetsw[proto])()）调用 {esp,ah}4_input()。{esp,ah}4_input() 会对数据包进行解密/校验真实性，并剥去 ESP/AH 的链式头和填充。在接收时剥掉 ESP/AH 头是安全的，因为我们绝不会以“原样”使用收到的数据包。
 
 使用 ESP/AH 时，TCP4/6 的有效数据段大小会受到 ESP/AH 插入的额外链式头影响。我们的代码已处理了这种情况。
 
@@ -549,7 +549,7 @@ IPsec 模块以“钩子”的形式实现到标准的 IPv4/IPv6 处理中。发
 
 * 旧 IPsec AH
 
-  * 带 128 位加密校验和 + 64 位重放防止的 HMAC MD5（**rfc2085.txt**）
+  * 带 128 位加密校验和 + 64 位防重放的 HMAC MD5（**rfc2085.txt**）
   * 带 160 位加密校验和 + 32 位填充的键控 SHA1（**rfc1852.txt**）
 
 IPsec（内核中）与 IKE（用户空间中的 “racoon”）已在多次互操作性测试活动中经过测试，已知能与许多其他实现良好互操作。此外，当前的 IPsec 实现对 RFC 中记录的 IPsec 加密算法有相当广的覆盖（我们只覆盖没有知识产权问题的算法）。
