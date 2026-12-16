@@ -438,7 +438,7 @@ FreeBSD 4.x 在 IPv4 和 IPv6 之间共用 TCP 代码（来自 sys/netinet/tcp*�
 如果你观察多种 IPv6 实现，两种定义你都会看到。作为用户空间程序员，处理此事最可移植的方式是：
 
 1. 使用 GNU autoconf，确保平台上存在 ss_family 或 ss_len，
-2. 用 -Dss_family=__ss_family 把所有出现处（包括头文件）统一为 __ss_family，或者
+2. 用 `-Dss_family=__ss_family` 把所有出现处（包括头文件）统一为 `__ss_family`，或者
 3. 完全不触碰 __ss_family，而是转换为 sockaddr * 并使用 sa_family，例如：
 
    ```c
