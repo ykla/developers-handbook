@@ -6,7 +6,7 @@
 
 ## 2.2. 引言
 
-FreeBSD 提供了一个出色的开发环境。C 和 C++ 编译器以及汇编器随基本系统一同提供，更不用说 `sed` 和 `awk` 这样的经典 UNIX® 工具了。如果这还不够，Ports 中还有更多编译器和解释器可供选择。下一节[编程简介](https://docs.freebsd.org/en/books/developers-handbook/tools/#tools-programming)列出了其中一些可用的选项。FreeBSD 与 POSIX®、ANSI C 等标准以及自身的 BSD 传统高度兼容，因此你可以编写在多种平台上几乎无需修改即可编译和运行的应用程序。
+FreeBSD 提供了一个出色的开发环境。C 和 C++ 编译器以及汇编器随基本系统一同提供，更不用说 `sed` 和 `awk` 这样的经典 UNIX® 工具了。如果这还不够，Ports 中还有更多编译器和解释器可供选择。下一节[编程简介](https://docs.freebsd.org/en/books/developers-handbook/tools/#tools-programming)列出了其中一些可用的选项。FreeBSD 与 POSIX®、ANSI C 等标准以及自身的 BSD 传统高度兼容，因此你可以编写在多种平台上几乎无需修改就能编译和运行应用程序。
 
 然而，如果你以前从未在 UNIX® 平台上编写过程序，如此强大的功能起初可能会让人不知所措。本文档的目标是帮助你快速上手，而不深入涉及过于高深的话题。它的意图是为你提供足够的基础知识，使你能够大致理解相关文档。
 
